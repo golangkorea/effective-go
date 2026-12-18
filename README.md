@@ -2,6 +2,7 @@
 
 
 > [Effective Go](https://go.dev/doc/effective_go) 한국어 번역 문서입니다.
+> 웹 문서 보기: https://golangkorea.github.io/effective-go/
 
 
 ## 각 챕터별 담당자 테이블
