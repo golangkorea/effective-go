@@ -1,5 +1,5 @@
 # 공백 식별자 (The blank identifier)
-* 원문 : [The blank identifier]()
+* 원문 : [The blank identifier](https://go.dev/doc/effective_go#blank)
 * 번역자 : MinJae Kwon (@mingrammer)
 
 
@@ -15,7 +15,7 @@
 
 ```go
 if _, err := os.Stat(path); os.IsNotExist(err) {
-	fmt.Printf("%s does not exist\n", path)
+    fmt.Printf("%s does not exist\n", path)
 }
 ```
 
@@ -112,7 +112,7 @@ m, ok := val.(json.Marshaler)
 
 ```go
 if _, ok := val.(json.Marshaler); ok {
-fmt.Printf("value %v of type %T implements json.Marshaler\n", val, val)
+    fmt.Printf("value %v of type %T implements json.Marshaler\n", val, val)
 }
 ```
 

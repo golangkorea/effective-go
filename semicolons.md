@@ -1,6 +1,6 @@
 # 세미콜론(Semicolons)
 
-* 원문: [Semicolons](https://golang.org/doc/effective_go.html#semicolons)
+* 원문: [Semicolons](https://go.dev/doc/effective_go#semicolons)
 * 번역자: Jeongbu Yoon (@coma333ryu)
 
 

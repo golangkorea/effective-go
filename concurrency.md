@@ -1,6 +1,6 @@
 # 동시성(Concurrency)
 
-* 원문: [Concurrency](https://golang.org/doc/effective_go.html#concurrency)
+* 원문: [Concurrency](https://go.dev/doc/effective_go#concurrency)
 * 번역자: Philbert Yoon (@ziwon)
 
 ## 통신에 의한 공유
@@ -92,42 +92,11 @@ func Serve(queue chan *Request) {
 일단 MaxOutstanding 수 만큼의 핸들러가 `process`를 실행하는 동안에는, 기존 핸들러 중 하나가 완료되고 버퍼로부터 값을 받을 때까지 더 이상의 꽉 찬 채널 버퍼에 송신하는 것은 블락될 것이다.
 
 
-그렇지만 이 설계는 문제가 있다. 즉, 전체 요청에서 겨우 `MaxOutstanding` 수 만큼 `process`를 실행할 수 있음에도 서버는 들어오는 모든 요청에 대해 새로운 고루틴을 생성한다는 것이다. 그 결과, 요청이 너무 빨리 들어올 경우, 무제한으로 리소스를 낭비할 수 있다. 이 결함은 고루틴의 생성을 제한하는 게이트로 `Serve`를 수정함으로써 해결될 수 있다. 확실한 솔루션은 다음과 같지만, 나중에 수정하게 될 버그가 있다는 것에 주의하라:
+그렇지만 이 설계는 문제가 있다. 즉, 전체 요청에서 겨우 `MaxOutstanding` 수 만큼 `process`를 실행할 수 있음에도 서버는 들어오는 모든 요청에 대해 새로운 고루틴을 생성한다는 것이다. 그 결과, 요청이 너무 빨리 들어올 경우, 무제한으로 리소스를 낭비할 수 있다. 이 결함은 고루틴의 생성을 제한하도록 `Serve`를 수정함으로써 해결할 수 있다:
 
 ```go
 func Serve(queue chan *Request) {
     for req := range queue {
-        sem <- 1
-        go func() {
-            process(req) // 버그, 아래 설명을 참고
-            <-sem
-        }()
-    }
-}
-```
-
-
-버그는 Go `for` 루프에 있다. 루프 변수는 각 반복마다 재사용되어 동일한 `req` 변수가 모든 고루틴에 걸쳐 공유된다. 이는 원하는 바가 아니다. 각 고루틴마다 구별된 `req` 변수를 가지도록 해야한다. 다음은 이를 위한 한 가지 방법으로, 고루틴의 클로져에 대한 인자로 `req`의 값을 전달하는 것이다:
-
-```go
-func Serve(queue chan *Request) {
-    for req := range queue {
-        sem <- 1
-        go func(req *Request) {
-            process(req)
-            <-sem
-        }(req)
-    }
-}
-```
-
-
-이전 버전과 클로져가 어떻게 선언되고 실행되는지 차이점을 보기 위해 다음 버전을 비교해보라. 또다른 솔루션은 다음 예제처럼 그냥 같은 이름의 새로운 변수를 생성하는 것이다.
-
-```go
-func Serve(queue chan *Request) {
-    for req := range queue {
-        req := req // 고루틴을 위한 새로운 req 인스턴스를 생성
         sem <- 1
         go func() {
             process(req)
@@ -137,17 +106,9 @@ func Serve(queue chan *Request) {
 }
 ```
 
-이상한 코드를 작성하는 것처럼 보일 수 있다.
+(Go 1.22 이전 버전에서는 이 코드에 버그가 있다. 루프 변수가 모든 고루틴에 걸쳐 공유되기 때문이다. 자세한 내용은 [Go 위키](https://go.dev/wiki/LoopvarExperiment)를 참고하라.)
 
-```go
-req := req
-```
-
-
-하지만 Go에서 이렇게 하는 것은 합법적이고 Go 언어다운 코드이다. 이름이 같은 새로운 버전의 변수가 의도적으로 루프 변수를 지역적으로 가리지만, 각 고루틴에 대해서는 유니크한 값이다.
-
-
-서버를 작성하는 일반적인 문제로 돌아가면, 리소스를 잘 관리하는 다른 방법은 요청 채널을 읽는 모든 `handle` 고루틴을 고정된 수에서 시작하는 것이다. 고루틴의 수는 `process`가 동시에 호출되는 수를 제한한다. `Serve` 함수는 종료 신호를 수신하게 되는 채널도 (인자로) 받고 있으므로 고루틴이 시작되면, 이 채널로부터의 수신은 블락된다.
+리소스를 잘 관리하는 또 다른 방법은 요청 채널을 읽는 모든 `handle` 고루틴을 고정된 수에서 시작하는 것이다. 고루틴의 수는 `process`가 동시에 호출되는 수를 제한한다. `Serve` 함수는 종료 신호를 수신하게 되는 채널도 (인자로) 받고 있으므로 고루틴이 시작되면, 이 채널로부터의 수신은 블락된다.
 
 ```go
 func handle(queue chan *Request) {
@@ -263,7 +224,7 @@ var numCPU = runtime.GOMAXPROCS(0)
 ```
 
 
-컴포넌트를 독립적으로 처리하여 프로그램을 구조화하는 동시성과 다중 CPU에서 효율성을 위해 계산을 병렬로 처리하는 병렬성의 개념을 혼동하지 않길 바란다. Go의 동시성 특징이 병렬 계산으로 문제를 쉽게 구조화할 수 있지만, Go는 병렬이 아닌 동시성 언어이고, 모든 병렬화 문제가 Go에 들어맞지는 않는다. 이 구분에 대한 논의는 [이 블로그 포스트](https://blog.golang.org/concurrency-is-not-parallelism)에 인용된 토크를 참조하라.
+컴포넌트를 독립적으로 처리하여 프로그램을 구조화하는 동시성과 다중 CPU에서 효율성을 위해 계산을 병렬로 처리하는 병렬성의 개념을 혼동하지 않길 바란다. Go의 동시성 특징이 병렬 계산으로 문제를 쉽게 구조화할 수 있지만, Go는 병렬이 아닌 동시성 언어이고, 모든 병렬화 문제가 Go에 들어맞지는 않는다. 이 구분에 대한 논의는 [이 블로그 포스트](https://go.dev/blog/concurrency-is-not-parallelism)에 인용된 토크를 참조하라.
 
 
 ## 누설 버퍼

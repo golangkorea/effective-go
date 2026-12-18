@@ -1,13 +1,15 @@
 # 데이터
 
-* 원문: [Data](https://golang.org/doc/effective_go.html#data)
+* 원문: [Data](https://go.dev/doc/effective_go#data)
 * 번역자: Jhonghee Park
 
 ## `new`를 사용하는 메모리 할당
 
-Go에는 메모리를 할당하는 두가지 기본 방식이 있는데, 내장(built-in) 함수인 new와 make이다. 서로 다른 일을 하고 다른 타입들에 적용되기 때문에 혼란스러울 수 있지만, 규칙은 간단하다. new부터 살펴보자. 내장 함수로 메모리를 할당하지만 다른 언어에 존재하는 같은 이름의 기능과는 다르게 메모리를 초기화하지 않고, 단지 값을 제로화(zero) 한다. 다시 말하면, new(T)는 타입 T의 새로운 객체에 제로값이 저장된 공간(zeroed storage)을 할당하고 그 객체의 주소인, `*T`값을 반환한다. Go의 용어로 얘기하자면, 새로 제로값으로 할당된 타입 T를 가리키는 포인터를 반환하는 것이다.
+Go에는 메모리를 할당하는 두가지 기본 방식이 있는데, 내장(built-in) 함수인 new와 make이다. 서로 다른 일을 하고 다른 타입들에 적용되기 때문에 혼란스러울 수 있지만, 규칙은 간단하다. new부터 살펴보자. 내장 함수로 메모리를 할당하지만 다른 언어에 존재하는 같은 이름의 기능과는 다르게 메모리를 초기화하지 않고, 단지 값을 제로화(zero) 한다. 다시 말하면, new(T)는 타입 T의 새로운 변수에 제로값이 저장된 공간(zeroed storage)을 할당하고 그 객체의 주소인, `*T`값을 반환한다. Go의 용어로 얘기하자면, 새로 제로값으로 할당된 타입 T를 가리키는 포인터를 반환하는 것이다.
 
-`new`를 통해 반환된 메모리는 제로값을 갖기 때문에, 굳이 초기화 과정이 없이도 사용된 타입의 제로값을 그대로 쓸 수 있도록 데이터 구조를 설계하면 도움이 된다. 무슨 말이냐 하면 데이터 구조의 사용자가 new로 새 구조체를 만들고 바로 일에 사용할 수 있다는 것이다. 예를 들어, [bytes.Buffer](https://godoc.org/bytes#Buffer)의 문서는 "Buffer의 제로값은 바로 사용할 수 있는 텅빈 버퍼이다"라고 말하고 있다. 유사하게, [sync.Mutex](https://godoc.org/sync#Mutex)도 명시된 constructor도 Init 메서드도 가지고 있지 않다. 대신, [sync.Mutex](https://godoc.org/sync#Mutex)의 제로값인 잠기지 않은 mutex로 정의되어 있다.
+Go 1.26부터 `new`는 변수의 초깃값을 지정하는 (값) 표현식도 인자로 받을 수 있다. 예를 들어 `new(int64(300))`은 300으로 초기화된 `int64` 타입의 새 변수를 할당하고 그 주소를 반환한다.
+
+`new`를 통해 반환된 메모리는 제로값을 갖기 때문에, 굳이 초기화 과정이 없이도 사용된 타입의 제로값을 그대로 쓸 수 있도록 데이터 구조를 설계하면 도움이 된다. 무슨 말이냐 하면 데이터 구조의 사용자가 new로 새 구조체를 만들고 바로 일에 사용할 수 있다는 것이다. 예를 들어, [bytes.Buffer](https://pkg.go.dev/bytes#Buffer)의 문서는 "Buffer의 제로값은 바로 사용할 수 있는 텅빈 버퍼이다"라고 말하고 있다. 유사하게, [sync.Mutex](https://pkg.go.dev/sync#Mutex)도 명시된 constructor도 Init 메서드도 가지고 있지 않다. 대신, [sync.Mutex](https://pkg.go.dev/sync#Mutex)의 제로값인 잠기지 않은 mutex로 정의되어 있다.
 
 제로값의 유용함은 전이적인(transitive) 특성이 있다. 다음의 타입 선언을 검토해 보자.
 
@@ -27,7 +29,7 @@ var v SyncedBuffer      // type  SyncedBuffer
 
 ## 생성자와 합성 리터럴
 
-때로 제로값만으로는 충분치 않고 생성자(constructor)로 초기화해야 할 필요가 생기는데, 아래 예제는 [os](https://godoc.org/os)패키지에서 가지고 온 것이다.
+때로 제로값만으로는 충분치 않고 생성자(constructor)로 초기화해야 할 필요가 생기는데, 아래 예제는 [os](https://pkg.go.dev/os)패키지에서 가지고 온 것이다.
 
 ```go
 func NewFile(fd int, name string) *File {
@@ -43,7 +45,7 @@ func NewFile(fd int, name string) *File {
 }
 ```
 
-이 예제에는 불필요하게 반복된(boiler plate) 코드들이 많다. 합성 리터럴(composite literal)로 간소화할 수 있는데, 그 표현이 실행될 때마다 새로운 인스턴스를 만들어 낸다.
+이 예제에는 불필요하게 반복된(boilerplate) 코드들이 많다. 합성 리터럴(composite literal)로 간소화할 수 있는데, 그 표현이 실행될 때마다 새로운 인스턴스를 만들어 낸다.
 
 ```go
 func NewFile(fd int, name string) *File {
@@ -138,7 +140,7 @@ x := Sum(&array)  // 명시적인 주소 연산자(&)를 주목하라.
 
 Slice는 배열을 포장하므로써 데이터 시퀀스에 더 일반적이고, 강력하며, 편리한 인터페이스를 제공한다. 변환 메트릭스와 같이 뚜렷한 차원(dimension)을 갖고 있는 항목들을 제외하고는, Go에서 거의 모든 배열 프로그래밍은 단순한 배열보다는 slice를 사용한다.
 
-Slice는 내부의 배열을 가리키는 레퍼런스를 쥐고 있어, 만약에 다른 slice에 할당(assign)되어도, 둘 다 같은 배열을 가리킨다. 함수가 slice를 받아 그 요소에 변화를 주면 호출자도 볼 수 있는데, 이것은 내부의 배열를 가리키는 포인터를 함수에 보내는 것과 유사하다. 그러므로 Read 함수는 포인터와 카운터 대신, slice를 받아 들일 수 있다; slice내 length는 데이터를 읽을 수 있는 최대 한계치에 정해져 있다. 아래에 [File](https://godoc.org/os#File)타입의 Read 메서드의 시그너처가 있다.
+Slice는 내부의 배열을 가리키는 레퍼런스를 쥐고 있어, 만약에 다른 slice에 할당(assign)되어도, 둘 다 같은 배열을 가리킨다. 함수가 slice를 받아 그 요소에 변화를 주면 호출자도 볼 수 있는데, 이것은 내부의 배열를 가리키는 포인터를 함수에 보내는 것과 유사하다. 그러므로 Read 함수는 포인터와 카운터 대신, slice를 받아 들일 수 있다; slice내 length는 데이터를 읽을 수 있는 최대 한계치에 정해져 있다. 아래에 [File](https://pkg.go.dev/os#File)타입의 Read 메서드의 시그너처가 있다.
 
 ```go
 func (f *File) Read(buf []byte) (n int, err error)
@@ -157,11 +159,11 @@ func (f *File) Read(buf []byte) (n int, err error)
     var err error
     for i := 0; i < 32; i++ {
         nbytes, e := f.Read(buf[i:i+1])  // Read one byte.
+        n += nbytes
         if nbytes == 0 || e != nil {
             err = e
             break
         }
-        n += nbytes
     }
 ```
 
@@ -201,9 +203,9 @@ Slice는 크기가 변할 수 있기 때문에, 내부의 slice들은 크기가 
 
 ```go
 text := LinesOfText{
-	[]byte("Now is the time"),
-	[]byte("for all good gophers"),
-	[]byte("to bring some fun to the party."),
+    []byte("Now is the time"),
+    []byte("for all good gophers"),
+    []byte("to bring some fun to the party."),
 }
 ```
 
@@ -214,7 +216,7 @@ text := LinesOfText{
 picture := make([][]uint8, YSize) // 유닛 y마다 한 줄씩.
 // 각 줄을 반복하면서 slice를 할당하라.
 for i := range picture {
-	picture[i] = make([]uint8, XSize)
+    picture[i] = make([]uint8, XSize)
 }
 ```
 
@@ -227,13 +229,13 @@ picture := make([][]uint8, YSize) // 유닛 y마다 한 줄씩.
 pixels := make([]uint8, XSize*YSize) // picture는 [][]uint8 타입이지만 pixels는 []uint8 타입.
 // 각 줄을 반복하면서, 남겨진 pixels slice의 처음부터 크기대로 슬라이싱하라.
 for i := range picture {
-	picture[i], pixels = pixels[:XSize], pixels[XSize:]
+    picture[i], pixels = pixels[:XSize], pixels[XSize:]
 }
 ```
 
 ## Maps
 
-Map은 편리하고 강력한 내장 데이타 구조로 한 타입의 값들(the <em>key</em>)을 다른 타입(<em>element</em> 또는 <em>value</em>)의 값들에 연결해준다. Key는 equality연산이 정의되어 있는 어떤 타입이라도 사용 가능하며, integers, floating point, 복소수(complex numbers), strings, 포인터(pointers), 인터페이스(equality를 지원하는 동적 타입에 한해서), structs 그리고 배열(arrays)이 그러한 예이다. Slice는 map의 key로 사용될 수 없는데, 그 이유는 equality가 정의되어 있지 않기 때문이다. Slice와 마찬가지로 map 역시 내부 데이터 구조를 가진다. 함수에 map을 입력하고 map의 내용물을 변경하면, 그 변화는 호출자에게도 보인다.
+Map은 편리하고 강력한 내장 데이타 구조로 한 타입의 값들(the *key*)을 다른 타입(*element* 또는 *value*)의 값들에 연결해준다. Key는 equality연산이 정의되어 있는 어떤 타입이라도 사용 가능하며, integers, floating point, 복소수(complex numbers), strings, 포인터(pointers), 인터페이스(equality를 지원하는 동적 타입에 한해서), structs 그리고 배열(arrays)이 그러한 예이다. Slice는 map의 key로 사용될 수 없는데, 그 이유는 equality가 정의되어 있지 않기 때문이다. Slice와 마찬가지로 map 역시 내부 데이터 구조를 가진다. 함수에 map을 입력하고 map의 내용물을 변경하면, 그 변화는 호출자에게도 보인다.
 
 Map 또한 콜론으로 분리된 key-value 짝을 이용한 합성 리터럴로 생성될 수 있으며, 초기화중에 쉽게 만들 수 있다.
 
@@ -287,7 +289,7 @@ func offset(tz string) int {
 }
 ```
 
-실제 값에 상관없이 map내 존재 여부를 검사하려면, [공백 식별자](https://golang.org/doc/effective_go.html#blank) (`_`)를 값에 대한 변수가 있어야 할 자리에 놓으면 된다.
+실제 값에 상관없이 map내 존재 여부를 검사하려면, [공백 식별자](https://go.dev/doc/effective_go#blank) (`_`)를 값에 대한 변수가 있어야 할 자리에 놓으면 된다.
 
 ```go
 _, present := timeZone[tz]
@@ -303,8 +305,7 @@ delete(timeZone, "PDT")  // Now on Standard Time
 ## 출력
 
 
-Go에서 포맷된 출력은 C의 `printf`와 유사하지만 더 기능이 풍부하고 일반적이다. 함수들은 [fmt](https://godoc.org/fmt) 패키지에 있고 대문자화된 이름을 가진다: `[fmt.Printf](https://godoc.org/fmt#Printf)`, `[fmt.Fprintf](https://godoc.org/fmt#Fprintf)`, `[fmt.Sprintf](https://godoc.org/fmt#Sprintf)`, 기타 등등. 문자열 함수(`Sprintf`, 기타등등)은 제공된 버퍼를 채우기 보다는 문자열을 반환한다.
-
+Go에서 포맷된 출력은 C의 `printf`와 유사하지만 더 기능이 풍부하고 일반적이다. 함수들은 [fmt](https://pkg.go.dev/fmt) 패키지에 있고 대문자화된 이름을 가진다: [`fmt.Printf`](https://pkg.go.dev/fmt#Printf), [`fmt.Fprintf`](https://pkg.go.dev/fmt#Fprintf), [`fmt.Sprintf`](https://pkg.go.dev/fmt#Sprintf), 기타 등등. 문자열 함수(`Sprintf`, 기타등등)은 제공된 버퍼를 채우기 보다는 문자열을 반환한다.
 
 반드시 포맷 문자열을 제공할 필요는 없다. `Printf`, `Fprintf` 그리고 `Sprintf`에 대해 짝을 이루는 함수들이 있는데, 예를 들면 `Print`와 `Println`이다. 이 함수들은 포맷 문자열을 취하지 않는 대신 입력된 인수에 대해 이미 정해진 포맷을 발생시킨다. `Println` 버전들은 인수들 사이에 공백을 삽입하고 출력에 줄바꿈을 추가한다. 그런 반면 `Print` 버전들은 인수 양쪽이 다 문자열이 아닌 경우에만 공백을 삽입한다. 아래 예제에서 각 줄이 같은 출력을 만든다.
 
@@ -316,9 +317,9 @@ fmt.Println(fmt.Sprint("Hello ", 23))
 ```
 
 
-포맷된 출력 함수인 [fmt.Fprint](https://godoc.org/fmt#Fprint)와 유사 함수들은 첫번째 인수로 `io.Writer` 인터페이스를 구현한 객체를 취한다; 변수 `os.Stdout`과 `os.Stderr`가 친숙한 이러한 객체들의 예이다.
+포맷된 출력 함수인 [fmt.Fprint](https://pkg.go.dev/fmt#Fprint)와 유사 함수들은 첫번째 인수로 `io.Writer` 인터페이스를 구현한 객체를 취한다; 변수 `os.Stdout`과 `os.Stderr`가 친숙한 이러한 객체들의 예이다.
 
-Here things start to diverge from C. First, the numeric formats such as %d do not take flags for signedness or size; instead, the printing routines use the type of the argument to decide these properties.
+여기서부터 C와 달라지기 시작한다. 먼저 `%d`와 같은 숫자 포맷은 부호 여부나 크기를 지정하는 플래그를 받지 않으며, 대신 출력 루틴이 인자의 타입을 보고 이러한 속성을 결정한다.
 
 ```go
 var x uint64 = 1<<64 - 1
@@ -340,10 +341,12 @@ fmt.Printf("%v\n", timeZone)  // or just fmt.Println(timeZone)
 아래와 같이 출력을 제공한다.
 
 ```go
-map[CST:-21600 PST:-28800 EST:-18000 UTC:0 MST:-25200]
+map[CST:-21600 EST:-18000 MST:-25200 PST:-28800 UTC:0]
 ```
 
-물론, map의 경우 key들은 무작위로 출력될 수 있다. struct를 출력할 때는, 수정된 포맷인 %+v를 통해 구조체의 필드에 주석으로 이름을 달며, 대안 포맷인 %#v를 사용하면 어떤 값이든 완전한 Go 문법을 출력한다.
+맵의 경우 `Printf`와 그 유사 함수들은 키를 기준으로 사전순으로 정렬하여 출력한다.
+
+구조체를 출력할 때는 수정된 포맷인 `%+v`가 구조체 필드에 이름을 함께 표시하며, 어떤 값이든 대안 포맷인 `%#v`를 사용하면 완전한 Go 문법으로 값을 출력한다.
 
 ```go
 type T struct {
@@ -364,7 +367,7 @@ fmt.Printf("%#v\n", timeZone)
 &{7 -2.35 abc   def}
 &{a:7 b:-2.35 c:abc     def}
 &main.T{a:7, b:-2.35, c:"abc\tdef"}
-map[string] int{"CST":-21600, "PST":-28800, "EST":-18000, "UTC":0, "MST":-25200}
+map[string]int{"CST":-21600, "EST":-18000, "MST":-25200, "PST":-28800, "UTC":0}
 ```
 
 
@@ -379,7 +382,7 @@ fmt.Printf("%T\n", timeZone)
 위의 예제는 다음과 같이 출력된다.
 
 ```go
-map[string] int
+map[string]int
 ```
 
 커스텀 타입의 기본 포맷을 조종하기 위해 해야할 것은 단지 `String() string`의 시그너처를 갖는 메서드를 정의해 주는 것이다. (위에 정의된) 단순한 타입 T는 아래와 같은 포맷을 가질 수 있다.
@@ -397,7 +400,7 @@ fmt.Printf("%v\n", t)
 7/-2.35/"abc\tdef"
 ```
 
-(만약 타입 T와 동시에 포인터 타입 T도 함께 출력할 필요가 있으면, `String`의 리시버는 값 타입이러야 한다; 위에 예제에서 struct 타입에 포인터를 사용한 이유는 더 효율적이고 Go 언어다운 선택이기 때문이다. 더 상세한 정보는 다음의 링크를 참고하라: [pointers vs. value receivers](https://golang.org/doc/effective_go.html#pointers_vs_values))
+(만약 타입 T와 동시에 포인터 타입 T도 함께 출력할 필요가 있으면, `String`의 리시버는 값 타입이러야 한다; 위에 예제에서 struct 타입에 포인터를 사용한 이유는 더 효율적이고 Go 언어다운 선택이기 때문이다. 더 상세한 정보는 다음의 링크를 참고하라: [pointers vs. value receivers](https://go.dev/doc/effective_go#pointers_vs_values))
 
 
 String 메서드가 Sprintf를 호출할 수 있는 이유는 print 루틴들의 재진입(reentrant)이 충분히 가능하고 예제와 같이 감싸도 되기 때문이다. 하지만 이 방식에 대해 한가지 이해하고 넘어가야 하는 매우 중요한 디테일이 있는데: String 매서드를 만들면서 Sprintf를 호출할 때 다시 String 매서드로 영구히 재귀하는 방식은 안 된다는 것이다. Sprintf가 리시버를 string처럼 직접 출력하는 경우에 이런 일이 발생할 수 있는데, 그렇게 되면 다시 같은 메서드를 호출하게 되고 말 것이다. 흔하고 쉽게 하는 실수로, 다음의 예제에서 살펴보자.
@@ -419,7 +422,7 @@ func (m MyString) String() string {
 }
 ```
 
-[initialization section](https://golang.org/doc/effective_go.html#initialization) 섹션에 가면 이 같은 재귀호출을 피할 수 있는 다른 테크닉을 보게 될 것이다.
+[initialization section](https://go.dev/doc/effective_go#initialization) 섹션에 가면 이 같은 재귀호출을 피할 수 있는 다른 테크닉을 보게 될 것이다.
 
 
 또 다른 출력 기법으로는 출력 루틴의 인수들을 직접 또 다른 유사한 루틴으로 대입하는 것이다. `Printf`의 시그너처는 마지막 인수로 임의적인 숫자의 파라미터가 포맷 다음에 나타날 수 있음을 명시하기 위해 타입 `...interface{}`를 사용한다.
@@ -442,13 +445,13 @@ func Println(v ...interface{}) {
 `Sprintln`을 부르는 중첩된 호출안에 v 다음에 오는 ...는 컴파일러에게 v를 인수 리스트로 취급하라고 말하는 것이고; 그렇지 않은 경우는 v를 하나의 slice 인수로 대입한다.
 
 
-여기에서 살펴 본 출력에 관한 내용보다 훨씬 많은 정보들이 있다. `godoc`에 있는 [fmt](https://godoc.org/fmt) 패키지를 통해 상세하게 알아보라.
+여기에서 살펴 본 출력에 관한 내용보다 훨씬 많은 정보들이 있다. `godoc`에 있는 [fmt](https://pkg.go.dev/fmt) 패키지를 통해 상세하게 알아보라.
 
 그나저나, ... 파라미터는 특정한 타입을 가질 수도 있는데, 예로 integer 리스트에서 최소값을 선택하는 함수인 min에 대한 `...int`를 살려보라:
 
 ```go
 func Min(a ...int) int {
-    min := int(^uint(0) &gt;&gt; 1)  // largest int
+    min := int(^uint(0) >> 1)  // largest int
     for _, i := range a {
         if i < min {
             min = i

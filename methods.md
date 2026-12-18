@@ -1,5 +1,5 @@
 # 메서드
-* 원문 : [Methods](https://golang.org/doc/effective_go.html#methods)
+* 원문 : [Methods](https://go.dev/doc/effective_go#methods)
 * 번역자 : MinJae Kwon (@mingrammer)
 
 ## 포인터 vs. 값

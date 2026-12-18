@@ -1,6 +1,6 @@
 # 초기화
 
-* 원문 : [initialization](https://golang.org/doc/effective_go.html#initialization)
+* 원문 : [initialization](https://go.dev/doc/effective_go#initialization)
 * 번역자 : Joseph Lee (@PrayForWisdom)
 
 C나 C++의 초기화와 겉으로는 많이 다르게 보이지 않지만, Go의 초기화는 좀 더 강력하다. 초기화되는 동안 복잡한 구조체들이 생성될 수 있고, 초기화되는 객체들간의 순서를 정하는 문제도 정확히 처리된다. 이는 심지어 다른 패키지 사이에서도 올바르게 작동한다.

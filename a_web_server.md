@@ -1,9 +1,9 @@
 # 웹 서버
-* 원문 : [A web server](https://golang.org/doc/effective_go.html#web_server)
+* 원문 : [A web server](https://go.dev/doc/effective_go#web_server)
 * 번역자 : MinJae Kwon (@mingrammer)
 
 
-완전한 Go 프로그램인 웹 서버로 마무리를 짓자. 이것은 실제로 웹 서버의 한 종류이다. 구글은 데이터를 자동으로 차트와 그래프로 만들어주는 <code>chart.apis.google.com</code> 서비스를 제공한다. 이것은 URL에 데이터를 실어서 쿼리로 만들 필요가 있기 때문에, 쉬워 보임에도 불구하고, 인터랙티브하게 사용하기가 어렵다. 여기서 주어진 프로그램은 데이터 폼 (이 예제에선 짧은 텍스트가 하나 주어졌다.)에 대해 텍스트를 인코딩한 행렬 형태의 QR코드를 생성하는 차트 서버를 호출하는 훌륭한 인터페이스를 제공한다.
+완전한 Go 프로그램인 웹 서버로 마무리를 짓자. 이것은 실제로 웹 서버의 한 종류이다. 구글은 데이터를 자동으로 차트와 그래프로 만들어주는 `chart.apis.google.com` 서비스를 제공한다. 이것은 URL에 데이터를 실어서 쿼리로 만들 필요가 있기 때문에, 쉬워 보임에도 불구하고, 인터랙티브하게 사용하기가 어렵다. 여기서 주어진 프로그램은 데이터 폼 (이 예제에선 짧은 텍스트가 하나 주어졌다.)에 대해 텍스트를 인코딩한 행렬 형태의 QR코드를 생성하는 차트 서버를 호출하는 훌륭한 인터페이스를 제공한다. 이 이미지는 휴대폰 카메라로 인식해 예를 들어 URL로 해석할 수 있으므로, 작은 휴대폰 키보드로 URL을 직접 입력하는 수고를 덜어준다.
 
 
 여기에 완전한 프로그램이 있다. 설명을 따라가보자.
@@ -48,9 +48,9 @@ const templateStr = `
 <br>
 <br>
 {{end}}
-<form action="/" name=f method="GET"><input maxLength=1024 size=70
-name=s value="" title="Text to QR Encode"><input type=submit
-value="Show QR" name=qr>
+<form action="/" name=f method="GET">
+	<input maxLength=1024 size=70 name=s value="" title="Text to QR Encode">
+	<input type=submit value="Show QR" name=qr>
 </form>
 </body>
 </html>
@@ -73,7 +73,7 @@ value="Show QR" name=qr>
 두 개의 `{{.}}`은 쿼리로 들어온 데이터를 템플릿에 표현하고 웹 페이지에서 보여주겠다고 말한다. HTML 템플릿 패키지는 텍스트가 안전하게 보여질 수 있도록 적절한 이스케이프를 제공한다.
 
 
-템플릿 스트링의 나머지 부분들은 웹 페이지가 로드될 시 그냥 HTML로 보여진다. 설명이 부족하다면, <a href="https://golang.org/pkg/html/template/">템플릿 패키지 문서</a>를 보라.
+템플릿 스트링의 나머지 부분들은 웹 페이지가 로드될 시 그냥 HTML로 보여진다. 설명이 부족하다면, [템플릿 패키지 문서](https://pkg.go.dev/html/template)를 보라.
 
 
 당신은 데이터 주도 HTML 텍스트를 포함한 몇 줄 안되는 코드로 쓸만한 웹 서버를 갖게 되었다!. Go는 단 몇 줄 만으로 많은 것들을 할 수 있을 만큼 강력하다.

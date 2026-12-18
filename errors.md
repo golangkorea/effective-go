@@ -1,5 +1,5 @@
 # 에러
-* 원문 : [Errors](https://golang.org/doc/effective_go.html#errors)
+* 원문 : [Errors](https://go.dev/doc/effective_go#errors)
 * 번역자 : MinJae Kwon (@mingrammer)
 
 

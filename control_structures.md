@@ -1,6 +1,6 @@
 # 제어구조
 
-* 원문 : [Control Structures](https://golang.org/doc/effective_go.html#control-structures)
+* 원문 : [Control Structures](https://go.dev/doc/effective_go#control-structures)
 * 번역자 : Jungsoo Ahn (@findstar)
 
 
@@ -76,7 +76,7 @@ d, err := f.Stat()
 
 * 이 선언이 기존의 선언과 같은 스코프에 있어야 하고 (만약 v가 이미 외부 스코프에 선언되었다면, 이 선언은 새 변수를 만들것 이다. §),
 * 초기화 표현내에서 상응하는 값은 v에 할당할 수 있고,
-* 적어도 하나 이상의 새로운 변수가 선언문 안에 함께 있어야 한다.
+* 이 선언에 의해 생성되는 다른 변수가 적어도 하나 이상 있어야 한다.
 
 
 이 독특한 속성은 완전히 실용적이며, 예를 들어 길고 연쇄적인 if-else 구문에서 하나의 에러 값을 쉽게 사용할 수 있게 해 준다. 자주 사용되는 것을 보게 될 것이다. 
@@ -134,15 +134,15 @@ for _, value := range array {
 }
 ```
 
-공백 식별자는 많은 사용법이 있는데, [나중에 보일 섹션](https://golang.org/doc/effective_go.html#blank)에 잘 설명되어 있다. 
+공백 식별자는 많은 사용법이 있는데, [나중에 보일 섹션](https://go.dev/doc/effective_go#blank)에 잘 설명되어 있다. 
 
 
-string의 경우, range 는 UTF-8 파싱에 의한 개별적인 유니코드 문자를 처리하는데 유용할 것이다. 잘못된 인코딩은 하나의 바이트를 제거하고 U+FFFD 룬 문자로 대체할 것이다. ( 룬(내장된 타입으로 지정된)의 이름은 Go 언어의 단일 유니코드 코드에 대한 용어이다. 보다 자세한 사항은 [언어 스펙](https://golang.org/ref/spec#Rune_literals)을 참고하자) 
+string의 경우, range 는 UTF-8 파싱에 의한 개별적인 유니코드 문자를 처리하는데 유용할 것이다. 잘못된 인코딩은 하나의 바이트를 제거하고 U+FFFD 룬 문자로 대체할 것이다. ( 룬(내장된 타입으로 지정된)의 이름은 Go 언어의 단일 유니코드 코드에 대한 용어이다. 보다 자세한 사항은 [언어 스펙](https://go.dev/ref/spec#Rune_literals)을 참고하자) 
 
 다음 반복문은 
 
 ```go
-for pos, char := range "日本\x80語" { // \x80 은 합법적인 UTF-8 인코딩이다 
+for pos, char := range "日本\x80語" { // \x80은 잘못된 UTF-8 인코딩이다 
     fmt.Printf("character %#U starts at byte position %d\n", char, pos)
 }
 ```
@@ -200,27 +200,27 @@ func shouldEscape(c byte) bool {
 
 ```go
 Loop:
-	for n := 0; n < len(src); n += size {
-		switch {
-		case src[n] < sizeOne:
-			if validateOnly {
-				break
-			}
-			size = 1
-			update(src[n])
+    for n := 0; n < len(src); n += size {
+        switch {
+        case src[n] < sizeOne:
+            if validateOnly {
+                break
+            }
+            size = 1
+            update(src[n])
 
-		case src[n] < sizeTwo:
-			if n+1 >= len(src) {
-				err = errShortInput
-				break Loop
-			}
-			if validateOnly {
-				break
-			}
-			size = 2
-			update(src[n] + src[n+1]<<shift)
-		}
-	}
+        case src[n] < sizeTwo:
+            if n+1 >= len(src) {
+                err = errShortInput
+                break Loop
+            }
+            if validateOnly {
+                break
+            }
+            size = 2
+            update(src[n] + src[n+1]<<shift)
+        }
+    }
 ```
 
 
